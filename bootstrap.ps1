@@ -3,15 +3,15 @@
   One-command cross-machine deploy for Windows (Native PowerShell).
 
 .EXAMPLE
-  irm https://raw.githubusercontent.com/sodeon/dotfiles/main/bootstrap.ps1 | iex
+  irm https://raw.githubusercontent.com/sodeon/gemini-sync/master/bootstrap.ps1 | iex
 
 .EXAMPLE
-  & ([scriptblock]::Create((irm https://raw.githubusercontent.com/sodeon/dotfiles/main/bootstrap.ps1))) -ProjectUrl "https://github.com/sodeon/my-app.git"
+  & ([scriptblock]::Create((irm https://raw.githubusercontent.com/sodeon/gemini-sync/master/bootstrap.ps1))) -ProjectUrl "https://github.com/sodeon/my-app.git"
 #>
 param(
   [string]$ProjectUrl = "",
   [string]$ProjectDir = "",
-  [string]$GithubUser = "sodeon"
+  [string]$RepoUrl = "https://github.com/sodeon/gemini-sync.git"
 )
 
 $ErrorActionPreference = "Stop"
@@ -45,8 +45,8 @@ if (Test-Path $chezmoiRepo) {
   Write-Step "Updating existing chezmoi dotfiles..."
   chezmoi update --apply
 } else {
-  Write-Step "Applying dotfiles from github.com/$GithubUser/dotfiles..."
-  chezmoi init --apply $GithubUser
+  Write-Step "Applying dotfiles from $RepoUrl..."
+  chezmoi init --apply $RepoUrl
 }
 
 # 3. Idempotently configure PowerShell profile for mise

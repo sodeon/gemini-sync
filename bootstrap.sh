@@ -1,12 +1,12 @@
 #!/usr/bin/env sh
 # One-command cross-platform deploy for macOS and Linux.
 # Usage:
-#   curl -fsSL https://raw.githubusercontent.com/sodeon/dotfiles/main/bootstrap.sh | sh
-#   curl -fsSL https://raw.githubusercontent.com/sodeon/dotfiles/main/bootstrap.sh | sh -s -- <project-git-url> [target-dir]
+#   curl -fsSL https://raw.githubusercontent.com/sodeon/gemini-sync/master/bootstrap.sh | sh
+#   curl -fsSL https://raw.githubusercontent.com/sodeon/gemini-sync/master/bootstrap.sh | sh -s -- <project-git-url> [target-dir]
 
 set -eu
 
-GITHUB_USER="${DOTFILES_GITHUB_USER:-sodeon}"
+DOTFILES_REPO="${DOTFILES_REPO:-https://github.com/sodeon/gemini-sync.git}"
 PROJECT_URL="${1:-}"
 PROJECT_DIR="${2:-}"
 
@@ -47,8 +47,8 @@ if [ -d "$HOME/.local/share/chezmoi/.git" ]; then
   log "Updating existing chezmoi dotfiles..."
   "$MISE_BIN" exec -- chezmoi update --apply
 else
-  log "Applying dotfiles from github.com/${GITHUB_USER}/dotfiles..."
-  "$MISE_BIN" exec -- chezmoi init --apply "$GITHUB_USER"
+  log "Applying dotfiles from ${DOTFILES_REPO}..."
+  "$MISE_BIN" exec -- chezmoi init --apply "$DOTFILES_REPO"
 fi
 
 # 5. Idempotently configure shell activation for mise + shared aliases

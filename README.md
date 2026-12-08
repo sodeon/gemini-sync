@@ -1,4 +1,4 @@
-# Personal Cross-Machine Dev Environment (`github.com/sodeon/dotfiles`)
+# Personal Cross-Machine Dev Environment (`github.com/sodeon/gemini-sync`)
 
 Cross-platform **Route B (`chezmoi` + `mise` + `OpenSpec` + `gh`)** environment for **macOS**, **Linux**, and **Windows (Native)**, paired with Antigravity global skills (`env-sync`, `grill-to-spec`).
 
@@ -11,19 +11,19 @@ Specification & editable decisions: [docs/specs/env-sync-SPEC.md](./docs/specs/e
 ### macOS / Linux
 ```bash
 # Global environment only:
-curl -fsSL https://raw.githubusercontent.com/sodeon/dotfiles/main/bootstrap.sh | sh
+curl -fsSL https://raw.githubusercontent.com/sodeon/gemini-sync/master/bootstrap.sh | sh
 
 # Global environment + clone & initialize a project:
-curl -fsSL https://raw.githubusercontent.com/sodeon/dotfiles/main/bootstrap.sh | sh -s -- https://github.com/<owner>/<project>.git
+curl -fsSL https://raw.githubusercontent.com/sodeon/gemini-sync/master/bootstrap.sh | sh -s -- https://github.com/<owner>/<project>.git
 ```
 
 ### Windows (Native PowerShell)
 ```powershell
 # Global environment only:
-irm https://raw.githubusercontent.com/sodeon/dotfiles/main/bootstrap.ps1 | iex
+irm https://raw.githubusercontent.com/sodeon/gemini-sync/master/bootstrap.ps1 | iex
 
 # Global environment + clone & initialize a project:
-& ([scriptblock]::Create((irm https://raw.githubusercontent.com/sodeon/dotfiles/main/bootstrap.ps1))) -ProjectUrl "https://github.com/<owner>/<project>.git"
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/sodeon/gemini-sync/master/bootstrap.ps1))) -ProjectUrl "https://github.com/<owner>/<project>.git"
 ```
 
 ---

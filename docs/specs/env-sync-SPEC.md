@@ -1,5 +1,5 @@
 ---
-spec_version: 1
+spec_version: 2
 topic: "env-sync"
 status: "ready"
 updated_at: "2026-12-08"
@@ -37,7 +37,7 @@ updated_at: "2026-12-08"
 - **Status**: `locked`
 - **Depends On**: `D-01`
 - **Question**: Should the dotfiles repository be Public or Private, and how should authentication work?
-- **Answer**: Public repository (`https://github.com/sodeon/dotfiles`) using HTTPS authentication via `gh` CLI (installed globally via `mise`).
+- **Answer**: Public repository (`https://github.com/sodeon/gemini-sync`) using HTTPS authentication via `gh` CLI (installed globally via `mise`).
 - **Alternatives Rejected**: Private repo + HTTPS; Private repo + per-machine SSH keys; manual PAT without `gh`.
 - **Rationale**: Allows zero-auth one-command deploy on brand-new machines while `gh auth login` simplifies HTTPS pushes across macOS, Linux, and Windows. Requires strict pre-push secret/PII scanning.
 
@@ -45,7 +45,7 @@ updated_at: "2026-12-08"
 - **Status**: `locked`
 - **Depends On**: `D-02`
 - **Question**: How much should the single deploy command automate on a fresh computer?
-- **Answer**: Full-auto global setup + optional project initialization: install `mise` and `chezmoi` if missing, run `chezmoi init --apply sodeon`, idempotently enable shell `mise activate`, run `mise install`, run environment health check, and if an optional project Git URL is passed, clone it and run project-level `mise install` + `.env.example` / `openspec` check.
+- **Answer**: Full-auto global setup + optional project initialization: install `mise` and `chezmoi` if missing, run `chezmoi init --apply https://github.com/sodeon/gemini-sync.git`, idempotently enable shell `mise activate`, run `mise install`, run environment health check, and if an optional project Git URL is passed, clone it and run project-level `mise install` + `.env.example` / `openspec` check.
 - **Alternatives Rejected**: Global-only without project clone; conservative mode skipping shell activation.
 - **Rationale**: Minimizes onboarding friction on any OS down to one command for both global tools and first project startup.
 
@@ -69,9 +69,9 @@ updated_at: "2026-12-08"
 - **Status**: `locked`
 - **Depends On**: `D-02`
 - **Question**: Which GitHub repo coordinates and CLI tool should be used?
-- **Answer**: `github.com/sodeon/dotfiles`, with `gh = "latest"` added to `~/.config/mise/config.toml`.
-- **Alternatives Rejected**: Custom repo name; manual repo creation without `gh`.
-- **Rationale**: Matches `chezmoi init --apply sodeon` default convention with shortest possible command.
+- **Answer**: `github.com/sodeon/gemini-sync`, with `gh = "latest"` added to `~/.config/mise/config.toml`.
+- **Alternatives Rejected**: Default `dotfiles` name; manual repo creation without `gh`.
+- **Rationale**: Explicit repo name (`gemini-sync`) passed via full HTTPS URL in `bootstrap.sh` / `bootstrap.ps1`.
 
 ### D-07: Public Repo Sync Boundary & Sanitization
 - **Status**: `locked`
@@ -114,6 +114,7 @@ updated_at: "2026-12-08"
 
 ## 5. Revision Log
 - **v1 (2026-12-08)**: Initial specification locked via `/grill-me` (D-01..D-07).
+- **v2 (2026-12-08)**: Renamed GitHub repository from `sodeon/dotfiles` to `sodeon/gemini-sync` and updated bootstrap scripts to pass the full repository URL to `chezmoi init --apply`.
 
 ---
 
@@ -122,9 +123,9 @@ updated_at: "2026-12-08"
 | ID | Locked Answer |
 | :--- | :--- |
 | `D-01` | Antigravity Global Skill (`env-sync` in `~/.gemini/config/skills/env-sync/`) backed by a zero-dependency Python 3 helper script for deterministic operations (version snapshots, major-bump detection, secret scanning, report persistence), while the Agent orchestrates steps and summarizes official release notes. |
-| `D-02` | Public repository (`https://github.com/sodeon/dotfiles`) using HTTPS authentication via `gh` CLI (installed globally via `mise`). |
-| `D-03` | Full-auto global setup + optional project initialization: install `mise` and `chezmoi` if missing, run `chezmoi init --apply sodeon`, idempotently enable shell `mise activate`, run `mise install`, run environment health check, and if an optional project Git URL is passed, clone it and run project-level `mise install` + `.env.example` / `openspec` check. |
+| `D-02` | Public repository (`https://github.com/sodeon/gemini-sync`) using HTTPS authentication via `gh` CLI (installed globally via `mise`). |
+| `D-03` | Full-auto global setup + optional project initialization: install `mise` and `chezmoi` if missing, run `chezmoi init --apply https://github.com/sodeon/gemini-sync.git`, idempotently enable shell `mise activate`, run `mise install`, run environment health check, and if an optional project Git URL is passed, clone it and run project-level `mise install` + `.env.example` / `openspec` check. |
 | `D-04` | Snapshot current versions → `chezmoi update` → `mise self-update` & `mise upgrade` (respecting pinned major ranges in `config.toml`, upgrading `latest` tools like `openspec`, `chezmoi`, `gh`) → if currently inside a project containing `openspec/`, ask before running `openspec update`. |
 | `D-05` | Post-update structured report displayed in chat AND persisted to `~/.local/state/agy-env/update-report-YYYY-MM-DD.md` (with before/after version table, compatibility breaks/deprecations checked against local configs, notable new features, and exact one-line rollback commands). Additionally, if a major version bump (e.g., `2.x → 3.x`) is detected before upgrading, fetch breaking changes and ask user confirmation first. |
-| `D-06` | `github.com/sodeon/dotfiles`, with `gh = "latest"` added to `~/.config/mise/config.toml`. |
+| `D-06` | `github.com/sodeon/gemini-sync`, with `gh = "latest"` added to `~/.config/mise/config.toml`. |
 | `D-07` | Sync `~/.config/mise/config.toml`, custom global Antigravity skills (`grill-to-spec`, `env-sync`), sanitized cross-platform `.gitconfig`, curated cross-platform shared shell aliases, and root `bootstrap.sh` / `bootstrap.ps1` (excluded from `$HOME` via `.chezmoiignore`). Strictly exclude `.gemini/config/config.json`, `brain/**`, `.env`, keys, personal paths, and credentials; run mandatory pre-push secret/PII scan + full diff review before every push. |

@@ -2,14 +2,14 @@
 name: env-sync
 description: >-
   Use this skill when the user wants to publish/push their cross-machine dev environment
-  (chezmoi + mise + OpenSpec + Antigravity skills) to GitHub (github.com/sodeon/dotfiles),
+  (chezmoi + mise + OpenSpec + Antigravity skills) to GitHub (github.com/sodeon/gemini-sync),
   deploy it onto another macOS/Linux/Windows computer, or update the environment and produce
   a Compatibility Breaks & New Features report with rollback commands.
 ---
 
 # Environment Sync, Deploy & Upgrade Advisor (`env-sync`)
 
-This skill orchestrates the **Route B (`chezmoi` + `mise` + `OpenSpec` + `gh`)** cross-machine environment stored at `https://github.com/sodeon/dotfiles` (Public repo, HTTPS).
+This skill orchestrates the **Route B (`chezmoi` + `mise` + `OpenSpec` + `gh`)** cross-machine environment stored at `https://github.com/sodeon/gemini-sync` (Public repo, HTTPS).
 
 Deterministic operations (version snapshots, major-bump detection, GitHub release fetching, public-repo secret scanning, and report persistence) are handled by the bundled zero-dependency Python 3 helper:
 [scripts/env_sync_helper.py](./scripts/env_sync_helper.py)
@@ -34,7 +34,7 @@ Use when the user asks to push or publish their environment / dotfiles / skills 
    - Check `mise exec -- gh auth status`. If not authenticated, instruct the user to run `gh auth login`.
    - If `origin` remote does not exist yet:
      - Commit in `~/.local/share/chezmoi` and create the public repo via:
-       `mise exec -- gh repo create sodeon/dotfiles --public --source ~/.local/share/chezmoi --remote origin --push`
+       `mise exec -- gh repo create sodeon/gemini-sync --public --source ~/.local/share/chezmoi --remote origin --push`
    - If `origin` already exists:
      - `mise exec -- chezmoi git -- add -A`
      - `mise exec -- chezmoi git -- commit -m "<concise summary>"`
@@ -48,19 +48,19 @@ When the user asks how to deploy on another computer (or wants the single-comman
 
 - **macOS / Linux (Global environment only)**:
   ```bash
-  curl -fsSL https://raw.githubusercontent.com/sodeon/dotfiles/main/bootstrap.sh | sh
+  curl -fsSL https://raw.githubusercontent.com/sodeon/gemini-sync/master/bootstrap.sh | sh
   ```
 - **macOS / Linux (Global environment + clone & init a project)**:
   ```bash
-  curl -fsSL https://raw.githubusercontent.com/sodeon/dotfiles/main/bootstrap.sh | sh -s -- https://github.com/<owner>/<project>.git
+  curl -fsSL https://raw.githubusercontent.com/sodeon/gemini-sync/master/bootstrap.sh | sh -s -- https://github.com/<owner>/<project>.git
   ```
 - **Windows Native PowerShell (Global environment only)**:
   ```powershell
-  irm https://raw.githubusercontent.com/sodeon/dotfiles/main/bootstrap.ps1 | iex
+  irm https://raw.githubusercontent.com/sodeon/gemini-sync/master/bootstrap.ps1 | iex
   ```
 - **Windows Native PowerShell (Global environment + clone & init a project)**:
   ```powershell
-  & ([scriptblock]::Create((irm https://raw.githubusercontent.com/sodeon/dotfiles/main/bootstrap.ps1))) -ProjectUrl "https://github.com/<owner>/<project>.git"
+  & ([scriptblock]::Create((irm https://raw.githubusercontent.com/sodeon/gemini-sync/master/bootstrap.ps1))) -ProjectUrl "https://github.com/<owner>/<project>.git"
   ```
 
 ---
