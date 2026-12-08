@@ -1,0 +1,117 @@
+#!/usr/bin/env sh
+# One-command cross-platform deploy for macOS and Linux.
+# Usage:
+#   curl -fsSL https://raw.githubusercontent.com/sodeon/dotfiles/main/bootstrap.sh | sh
+#   curl -fsSL https://raw.githubusercontent.com/sodeon/dotfiles/main/bootstrap.sh | sh -s -- <project-git-url> [target-dir]
+
+set -eu
+
+GITHUB_USER="${DOTFILES_GITHUB_USER:-sodeon}"
+PROJECT_URL="${1:-}"
+PROJECT_DIR="${2:-}"
+
+log() {
+  printf '[bootstrap] %s\n' "$1"
+}
+
+# 1. Verify git & curl
+for req in git curl; do
+  if ! command -v "$req" >/dev/null 2>&1; then
+    printf '[ERROR] Required tool "%s" not found. Install it first and re-run.\n' "$req" >&2
+    exit 1
+  fi
+done
+
+# 2. Install mise if missing
+MISE_BIN=""
+if command -v mise >/dev/null 2>&1; then
+  MISE_BIN="$(command -v mise)"
+elif [ -x "$HOME/.local/bin/mise" ]; then
+  MISE_BIN="$HOME/.local/bin/mise"
+else
+  log "Installing mise..."
+  curl -fsSL https://mise.run | sh
+  MISE_BIN="$HOME/.local/bin/mise"
+fi
+export PATH="$HOME/.local/bin:$PATH"
+log "Using mise: $("$MISE_BIN" --version | tail -n 1)"
+
+# 3. Ensure chezmoi is available (via mise)
+if ! command -v chezmoi >/dev/null 2>&1; then
+  log "Installing chezmoi via mise..."
+  "$MISE_BIN" use -g chezmoi
+fi
+
+# 4. Initialize or update dotfiles via chezmoi
+if [ -d "$HOME/.local/share/chezmoi/.git" ]; then
+  log "Updating existing chezmoi dotfiles..."
+  "$MISE_BIN" exec -- chezmoi update --apply
+else
+  log "Applying dotfiles from github.com/${GITHUB_USER}/dotfiles..."
+  "$MISE_BIN" exec -- chezmoi init --apply "$GITHUB_USER"
+fi
+
+# 5. Idempotently configure shell activation for mise + shared aliases
+configure_shell_rc() {
+  rc_file="$1"
+  shell_name="$2"
+  [ -n "$rc_file" ] || return 0
+  [ -f "$rc_file" ] || touch "$rc_file"
+
+  if ! grep -q "mise activate" "$rc_file" 2>/dev/null; then
+    log "Adding mise activate (${shell_name}) to ${rc_file}..."
+    snippet="$(printf '\n# Mise (managed by dotfiles bootstrap)\nif [ -x "$HOME/.local/bin/mise" ]; then\n  eval "$("$HOME/.local/bin/mise" activate %s)"\nelif command -v mise >/dev/null 2>&1; then\n  eval "$(mise activate %s)"\nfi\n[ -f "$HOME/.shell_aliases.sh" ] && . "$HOME/.shell_aliases.sh"\n' "$shell_name" "$shell_name")"
+    if grep -q '^return 0$' "$rc_file" 2>/dev/null; then
+      tmp_rc="${rc_file}.tmp.$$"
+      awk -v block="$snippet" '
+        /^return 0$/ && !done { print block; done=1 }
+        { print }
+      ' "$rc_file" > "$tmp_rc" && mv "$tmp_rc" "$rc_file"
+    else
+      printf '%s\n' "$snippet" >> "$rc_file"
+    fi
+  else
+    log "Shell activation already present in ${rc_file}."
+  fi
+}
+
+case "$(basename "${SHELL:-sh}")" in
+  zsh)  configure_shell_rc "$HOME/.zshrc" "zsh" ;;
+  bash) configure_shell_rc "$HOME/.bashrc" "bash" ;;
+  *)    log "Non-bash/zsh shell detected (${SHELL:-unknown}); activate mise manually if needed." ;;
+esac
+
+# 6. Install all global tools declared in ~/.config/mise/config.toml
+log "Installing global tools from ~/.config/mise/config.toml..."
+"$MISE_BIN" install
+
+log "Installed global tool versions:"
+"$MISE_BIN" ls --current
+
+# 7. Optional project clone & initialization
+if [ -n "$PROJECT_URL" ]; then
+  repo_name="$(basename "$PROJECT_URL" .git)"
+  if [ -z "$PROJECT_DIR" ]; then
+    PROJECT_DIR="$HOME/code/${repo_name}"
+  fi
+  if [ -d "$PROJECT_DIR/.git" ]; then
+    log "Project already exists at ${PROJECT_DIR}; pulling latest..."
+    git -C "$PROJECT_DIR" pull --ff-only || log "WARN: git pull skipped (check local changes)."
+  else
+    log "Cloning ${PROJECT_URL} into ${PROJECT_DIR}..."
+    mkdir -p "$(dirname "$PROJECT_DIR")"
+    git clone "$PROJECT_URL" "$PROJECT_DIR"
+  fi
+  if [ -f "$PROJECT_DIR/mise.toml" ] || [ -f "$PROJECT_DIR/.mise.toml" ]; then
+    log "Installing project tools via mise..."
+    (cd "$PROJECT_DIR" && "$MISE_BIN" trust -q . 2>/dev/null || true; "$MISE_BIN" install)
+  fi
+  if [ -f "$PROJECT_DIR/.env.example" ] && [ ! -f "$PROJECT_DIR/.env" ]; then
+    log "NOTE: ${PROJECT_DIR}/.env.example found — create ${PROJECT_DIR}/.env with your secrets."
+  fi
+  if [ -d "$PROJECT_DIR/openspec" ]; then
+    log "OpenSpec detected in ${PROJECT_DIR}/openspec — ready for Antigravity!"
+  fi
+fi
+
+log "Deploy complete! Open a new terminal (or source your shell rc) and launch Antigravity."

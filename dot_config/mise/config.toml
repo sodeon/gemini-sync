@@ -1,0 +1,5 @@
+[tools]
+chezmoi = "latest"
+gh = "latest"
+node = "22"
+"npm:@fission-ai/openspec" = "latest"

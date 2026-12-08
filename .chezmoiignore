@@ -1,0 +1,16 @@
+# Never deploy repo metadata or bootstrap scripts into $HOME
+README.md
+.gitattributes
+bootstrap.sh
+bootstrap.ps1
+docs/**
+tests/**
+
+# Guardrail: never manage machine-local Antigravity state or secrets
+.gemini/config/config.json
+.gemini/antigravity/brain/**
+.gitconfig.local
+.bash_aliases.local
+**/.env
+**/*.key
+**/*.pem

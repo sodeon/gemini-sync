@@ -1,0 +1,89 @@
+[user]
+	name = sodeon
+	email = sodeon@gmail.com
+
+[core]
+{{- if eq .chezmoi.os "windows" }}
+	autocrlf = false
+{{- else }}
+	autocrlf = input
+{{- end }}
+{{- if lookPath "diff-so-fancy" }}
+	pager = diff-so-fancy | less --tabs=4 -RFX
+{{- end }}
+
+[credential]
+{{- if eq .chezmoi.os "darwin" }}
+	helper = osxkeychain
+{{- else if eq .chezmoi.os "windows" }}
+	helper = manager
+{{- else }}
+	helper = cache --timeout=86400
+{{- end }}
+
+[gc]
+	autoDetach = false
+
+[pull]
+	rebase = true
+
+[diff]
+	tool = vimdiff
+
+[color]
+	ui = true
+
+[color "diff-highlight"]
+	oldNormal = red
+	oldHighlight = red bold 52
+	newNormal = green
+	newHighlight = green bold 22
+
+[color "diff"]
+	meta = yellow bold
+	frag = magenta
+	commit = yellow
+	old = red
+	new = green
+
+[alias]
+	clear-cache = rm -r --cached .
+	cl = clone
+	cn = clean -f
+	# Status & diff
+	s = status
+	d = diff --color
+	dh = diff HEAD^
+	dm = diff origin/master
+	dt = difftool
+	# Log
+	l = log
+	ls = log --stat
+	lg = log --graph --abbrev-commit --decorate --format=format:'%C(bold blue)%h%C(reset) - %C(bold cyan)%aD%C(reset) %C(bold green)(%ar)%C(reset)%C(bold yellow)%d%C(reset)%n''          %C(white)%s%C(reset) %C(bold white)- %an%C(reset)' --all
+	ld = log --abbrev-commit --decorate --format=format:'%C(bold yellow)%h%C(reset) - %C(bold green)(%ar) %aD%C(reset)%C(bold yellow)%d%C(reset)%n''    %C(white)%s%C(reset) %C(bold blue)- %an%C(reset)' -p
+	rl = reflog
+	# Fetch, pull, checkout
+	f = fetch
+	pl = pull
+	co = checkout
+	# Add, commit, tag, push, reset
+	a = add
+	ci = commit
+	ac = !git add . && git commit -v
+	t = tag
+	ps = push
+	pst = push --tags
+	r = reset
+	rh = reset HEAD
+	# Branch & merge
+	b = branch
+	m = merge
+	ao = checkout --ours
+	at = checkout --theirs
+	# Stash
+	st = stash
+	stp = stash pop
+
+# Machine-local private overrides (never synced to public dotfiles repo)
+[include]
+	path = ~/.gitconfig.local
