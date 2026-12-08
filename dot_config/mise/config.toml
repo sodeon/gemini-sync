@@ -3,3 +3,14 @@ chezmoi = "latest"
 gh = "latest"
 node = "22"
 "npm:@fission-ai/openspec" = "latest"
+
+# Tool-agnostic cross-machine spec commands (swap backend here without changing user workflow)
+[tasks.spec-init]
+description = "Enable cross-machine spec & AI workflow in the current project (tool-agnostic)"
+dir = "{{ cwd }}"
+run = "openspec init --tools antigravity --scope project --no-animation"
+
+[tasks.spec-update]
+description = "Refresh cross-machine spec workflow templates in the current project (tool-agnostic)"
+dir = "{{ cwd }}"
+run = "openspec update"

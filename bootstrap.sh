@@ -2,16 +2,35 @@
 # One-command cross-platform deploy for macOS and Linux.
 # Usage:
 #   curl -fsSL https://raw.githubusercontent.com/sodeon/gemini-sync/master/bootstrap.sh | sh
-#   curl -fsSL https://raw.githubusercontent.com/sodeon/gemini-sync/master/bootstrap.sh | sh -s -- <project-git-url> [target-dir]
+#   curl -fsSL https://raw.githubusercontent.com/sodeon/gemini-sync/master/bootstrap.sh | sh -s -- owner/project [target-dir]
+#   PROJECT=owner/project curl -fsSL https://raw.githubusercontent.com/sodeon/gemini-sync/master/bootstrap.sh | sh
 
 set -eu
 
+DEFAULT_OWNER="${DOTFILES_GITHUB_USER:-sodeon}"
 DOTFILES_REPO="${DOTFILES_REPO:-https://github.com/sodeon/gemini-sync.git}"
-PROJECT_URL="${1:-}"
-PROJECT_DIR="${2:-}"
+PROJECT_SPEC="${1:-${PROJECT:-}}"
+PROJECT_DIR="${2:-${PROJECT_DIR:-}}"
 
 log() {
   printf '[bootstrap] %s\n' "$1"
+}
+
+resolve_project_url() {
+  spec="$1"
+  case "$spec" in
+    http://*|https://*|ssh://*|git@*|/*)
+      printf '%s\n' "$spec"
+      ;;
+    */*)
+      clean="${spec%.git}"
+      printf 'https://github.com/%s.git\n' "$clean"
+      ;;
+    *)
+      clean="${spec%.git}"
+      printf 'https://github.com/%s/%s.git\n' "$DEFAULT_OWNER" "$clean"
+      ;;
+  esac
 }
 
 # 1. Verify git & curl
@@ -88,8 +107,9 @@ log "Installing global tools from ~/.config/mise/config.toml..."
 log "Installed global tool versions:"
 "$MISE_BIN" ls --current
 
-# 7. Optional project clone & initialization
-if [ -n "$PROJECT_URL" ]; then
+# 7. Optional project clone & initialization (accepts owner/project, project, or full URL)
+if [ -n "$PROJECT_SPEC" ]; then
+  PROJECT_URL="$(resolve_project_url "$PROJECT_SPEC")"
   repo_name="$(basename "$PROJECT_URL" .git)"
   if [ -z "$PROJECT_DIR" ]; then
     PROJECT_DIR="$HOME/code/${repo_name}"
@@ -109,8 +129,10 @@ if [ -n "$PROJECT_URL" ]; then
   if [ -f "$PROJECT_DIR/.env.example" ] && [ ! -f "$PROJECT_DIR/.env" ]; then
     log "NOTE: ${PROJECT_DIR}/.env.example found — create ${PROJECT_DIR}/.env with your secrets."
   fi
-  if [ -d "$PROJECT_DIR/openspec" ]; then
-    log "OpenSpec detected in ${PROJECT_DIR}/openspec — ready for Antigravity!"
+  if [ -d "$PROJECT_DIR/openspec" ] || [ -d "$PROJECT_DIR/docs/specs" ]; then
+    log "Cross-machine spec management detected in ${PROJECT_DIR} — ready for Antigravity!"
+  else
+    log "Tip: run 'mise run spec-init' inside ${PROJECT_DIR} to enable cross-machine spec management."
   fi
 fi
 

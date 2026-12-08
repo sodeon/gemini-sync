@@ -19,6 +19,7 @@ body() {
 }
 alias escape-space='sed '\''s/ /\\ /g'\'''
 
-# Cross-machine dev environment shortcuts (Route B: mise + chezmoi + OpenSpec)
+# Cross-machine dev environment shortcuts (tool-agnostic)
 alias env-doctor='mise doctor'
-alias ospec='openspec'
+alias spec-init='mise run spec-init'
+alias spec-update='mise run spec-update'

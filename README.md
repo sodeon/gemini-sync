@@ -13,8 +13,8 @@ Specification & editable decisions: [docs/specs/env-sync-SPEC.md](./docs/specs/e
 # Global environment only:
 curl -fsSL https://raw.githubusercontent.com/sodeon/gemini-sync/master/bootstrap.sh | sh
 
-# Global environment + clone & initialize a project:
-curl -fsSL https://raw.githubusercontent.com/sodeon/gemini-sync/master/bootstrap.sh | sh -s -- https://github.com/<owner>/<project>.git
+# Global environment + clone & initialize a project (accepts owner/project, project, or full URL):
+curl -fsSL https://raw.githubusercontent.com/sodeon/gemini-sync/master/bootstrap.sh | sh -s -- owner/project
 ```
 
 ### Windows (Native PowerShell)
@@ -22,8 +22,8 @@ curl -fsSL https://raw.githubusercontent.com/sodeon/gemini-sync/master/bootstrap
 # Global environment only:
 irm https://raw.githubusercontent.com/sodeon/gemini-sync/master/bootstrap.ps1 | iex
 
-# Global environment + clone & initialize a project:
-& ([scriptblock]::Create((irm https://raw.githubusercontent.com/sodeon/gemini-sync/master/bootstrap.ps1))) -ProjectUrl "https://github.com/<owner>/<project>.git"
+# Global environment + clone & initialize a project (accepts owner/project, project, or full URL):
+$env:PROJECT="owner/project"; irm https://raw.githubusercontent.com/sodeon/gemini-sync/master/bootstrap.ps1 | iex
 ```
 
 ---
@@ -36,7 +36,12 @@ Once deployed, open Antigravity on any machine and invoke naturally:
   *(Runs `chezmoi re-add` → mandatory secret/PII scan → diff review → commit & push via `gh`)*
 - **Update environment with Compatibility Breaks & New Features report**: 「用 `env-sync` 更新環境並列出 compatibility breaks 與 new features」
   *(Snapshots before versions → major-bump pre-check gate → `chezmoi update` + `mise upgrade` → fetches official release notes for upgraded tools → prints & saves report to `~/.local/state/agy-env/update-report-YYYY-MM-DD.md` with exact rollback commands)*
-- **Start a new feature spec**: 「用 `grill-to-spec` 訪談需求」 or `openspec init --tools antigravity --scope project`
+- **Enable cross-machine spec management in ANY project (tool-agnostic)**:
+  ```bash
+  mise run spec-init
+  ```
+  *(To refresh project spec templates later: `mise run spec-update`. To swap the underlying spec tool in the future, change 1 line in `~/.config/mise/config.toml`.)*
+- **Start an interactive interview before planning**: 「用 `grill-to-spec` 訪談需求」
 
 ---
 

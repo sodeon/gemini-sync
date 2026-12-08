@@ -52,7 +52,7 @@ When the user asks how to deploy on another computer (or wants the single-comman
   ```
 - **macOS / Linux (Global environment + clone & init a project)**:
   ```bash
-  curl -fsSL https://raw.githubusercontent.com/sodeon/gemini-sync/master/bootstrap.sh | sh -s -- https://github.com/<owner>/<project>.git
+  curl -fsSL https://raw.githubusercontent.com/sodeon/gemini-sync/master/bootstrap.sh | sh -s -- owner/project
   ```
 - **Windows Native PowerShell (Global environment only)**:
   ```powershell
@@ -60,12 +60,24 @@ When the user asks how to deploy on another computer (or wants the single-comman
   ```
 - **Windows Native PowerShell (Global environment + clone & init a project)**:
   ```powershell
-  & ([scriptblock]::Create((irm https://raw.githubusercontent.com/sodeon/gemini-sync/master/bootstrap.ps1))) -ProjectUrl "https://github.com/<owner>/<project>.git"
+  $env:PROJECT="owner/project"; irm https://raw.githubusercontent.com/sodeon/gemini-sync/master/bootstrap.ps1 | iex
   ```
 
 ---
 
-## Mode 3: Update Environment with Compatibility Breaks & New Features Report (`update`)
+## Mode 3: Enable Cross-Machine Spec Management in Any Project (`spec-init`)
+
+Use when the user asks to enable cross-machine spec/workflow management in a new or existing project (tool-agnostic — the backing spec engine is configured centrally in `~/.config/mise/config.toml`):
+
+```bash
+mise run spec-init
+```
+
+- Runs inside the current project directory (`dir = "{{ cwd }}"`), setting up project-scoped Antigravity skills and spec folders without coupling the user workflow to any specific backend CLI name.
+
+---
+
+## Mode 4: Update Environment with Compatibility Breaks & New Features Report (`update`)
 
 Use when the user asks to update/upgrade the environment and explain compatibility breaks and new features.
 
@@ -91,7 +103,7 @@ python3 <HELPER> check-outdated
    - `mise self-update -y` (if installed via standalone binary; ignore cleanly if managed by brew/winget)
    - `mise upgrade`
 3. **Project-level check (optional)**:
-   - If the active workspace contains `openspec/`, **ask the user first** before running `mise exec -- openspec update`.
+   - If the active workspace has cross-machine spec management enabled (`openspec/`), **ask the user first** before running `mise run spec-update`.
 
 ### Step 4: Capture Post-Update Snapshot & Compute Exact Diff
 ```bash

@@ -120,6 +120,27 @@ class EnvSyncHelperTests(unittest.TestCase):
             findings = helper.scan_directory_for_secrets(chezmoi_dir)
             self.assertEqual(findings, [], f"Unexpected secret findings: {json.dumps(findings)}")
 
+    def test_bootstrap_sh_resolves_project_shorthand(self) -> None:
+        bootstrap_sh = Path.home() / ".local" / "share" / "chezmoi" / "bootstrap.sh"
+        script = (
+            f'DEFAULT_OWNER=sodeon\n'
+            f'eval "$(awk \'/^resolve_project_url\\(\\)/,/^\\}}/\' "{bootstrap_sh}")"\n'
+            'printf "%s\\n%s\\n%s\\n" '
+            '"$(resolve_project_url owner/project)" '
+            '"$(resolve_project_url my-app)" '
+            '"$(resolve_project_url https://github.com/a/b.git)"\n'
+        )
+        res = helper.run_cmd(["sh", "-c", script])
+        self.assertEqual(res.returncode, 0, res.stderr)
+        self.assertEqual(
+            res.stdout.strip().splitlines(),
+            [
+                "https://github.com/owner/project.git",
+                "https://github.com/sodeon/my-app.git",
+                "https://github.com/a/b.git",
+            ],
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

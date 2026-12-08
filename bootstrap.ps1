@@ -6,18 +6,40 @@
   irm https://raw.githubusercontent.com/sodeon/gemini-sync/master/bootstrap.ps1 | iex
 
 .EXAMPLE
-  & ([scriptblock]::Create((irm https://raw.githubusercontent.com/sodeon/gemini-sync/master/bootstrap.ps1))) -ProjectUrl "https://github.com/sodeon/my-app.git"
+  $env:PROJECT="owner/project"; irm https://raw.githubusercontent.com/sodeon/gemini-sync/master/bootstrap.ps1 | iex
+
+.EXAMPLE
+  & ([scriptblock]::Create((irm https://raw.githubusercontent.com/sodeon/gemini-sync/master/bootstrap.ps1))) -Project "owner/project"
 #>
 param(
-  [string]$ProjectUrl = "",
+  [string]$Project = "",
   [string]$ProjectDir = "",
-  [string]$RepoUrl = "https://github.com/sodeon/gemini-sync.git"
+  [string]$RepoUrl = "https://github.com/sodeon/gemini-sync.git",
+  [string]$DefaultOwner = "sodeon"
 )
 
 $ErrorActionPreference = "Stop"
 
+if (-not $Project -and $env:PROJECT) {
+  $Project = $env:PROJECT
+}
+if (-not $ProjectDir -and $env:PROJECT_DIR) {
+  $ProjectDir = $env:PROJECT_DIR
+}
+
 function Write-Step($msg) {
   Write-Host "[bootstrap] $msg" -ForegroundColor Cyan
+}
+
+function Resolve-ProjectUrl([string]$spec, [string]$owner) {
+  if ($spec -match '^(https?://|ssh://|git@)') {
+    return $spec
+  }
+  $clean = $spec -replace '\.git$', ''
+  if ($clean -match '/') {
+    return "https://github.com/$clean.git"
+  }
+  return "https://github.com/$owner/$clean.git"
 }
 
 function Refresh-Path {
@@ -67,8 +89,9 @@ mise install
 Write-Step "Installed global tool versions:"
 mise ls --current
 
-# 5. Optional project clone & initialization
-if ($ProjectUrl) {
+# 5. Optional project clone & initialization (accepts owner/project, project, or full URL)
+if ($Project) {
+  $ProjectUrl = Resolve-ProjectUrl $Project $DefaultOwner
   $repoName = ([System.IO.Path]::GetFileName($ProjectUrl)) -replace '\.git$', ''
   if (-not $ProjectDir) {
     $ProjectDir = Join-Path $HOME "code\$repoName"
@@ -95,8 +118,10 @@ if ($ProjectUrl) {
   if ((Test-Path (Join-Path $ProjectDir ".env.example")) -and (-not (Test-Path (Join-Path $ProjectDir ".env")))) {
     Write-Host "[NOTE] .env.example found — create $ProjectDir\.env with your secrets." -ForegroundColor Yellow
   }
-  if (Test-Path (Join-Path $ProjectDir "openspec")) {
-    Write-Step "OpenSpec detected in $ProjectDir\openspec — ready for Antigravity!"
+  if ((Test-Path (Join-Path $ProjectDir "openspec")) -or (Test-Path (Join-Path $ProjectDir "docs\specs"))) {
+    Write-Step "Cross-machine spec management detected in $ProjectDir — ready for Antigravity!"
+  } else {
+    Write-Step "Tip: run 'mise run spec-init' inside $ProjectDir to enable cross-machine spec management."
   }
 }
 

@@ -1,5 +1,5 @@
 ---
-spec_version: 2
+spec_version: 3
 topic: "env-sync"
 status: "ready"
 updated_at: "2026-12-08"
@@ -115,6 +115,7 @@ updated_at: "2026-12-08"
 ## 5. Revision Log
 - **v1 (2026-12-08)**: Initial specification locked via `/grill-me` (D-01..D-07).
 - **v2 (2026-12-08)**: Renamed GitHub repository from `sodeon/dotfiles` to `sodeon/gemini-sync` and updated bootstrap scripts to pass the full repository URL to `chezmoi init --apply`.
+- **v3 (2026-12-08)**: Abstracted project spec initialization behind tool-agnostic global mise tasks (`mise run spec-init` / `mise run spec-update`) and simplified bootstrap project arguments to `owner/project` shorthand (plus `$env:PROJECT` on Windows PowerShell).
 
 ---
 
