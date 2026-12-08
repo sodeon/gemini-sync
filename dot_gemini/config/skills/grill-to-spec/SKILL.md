@@ -24,17 +24,23 @@ Determine which mode applies before asking any question:
 
 ---
 
-## Step 1: Autonomous Codebase Recon (Fresh Mode)
+## Step 1: Autonomous Recon & Adopt-Before-Build Research (Fresh Mode)
 
 Before asking the user anything:
-1. Inspect the workspace structure, relevant source files, existing docs/ADRs, and constraints.
-2. **Never ask questions whose answers already exist in the codebase.** Record discovered facts as verified context and only grill on genuine decisions, trade-offs, and ambiguities.
+1. **Codebase & Environment Recon**: Inspect the workspace structure, relevant source files, existing docs/ADRs, and host constraints. **Never ask questions whose answers already exist in the codebase.**
+2. **Adopt-Before-Build Research**: Whenever the request touches a common developer, DevOps, or workflow problem, **research battle-tested, highly praised existing tools, libraries, or Marketplace plugins first** (`search_web` / `search_marketplace`) before proposing custom scripts or scaffolding. Only propose building custom code where a genuine gap remains.
+3. **Decision-Ready Framing**: When presenting candidate approaches or tools in your initial framing:
+   - Clearly separate **mutually exclusive alternatives** from **complementary layers** (never lump different layers into one flat list).
+   - Explicitly identify **strict supersets / plain-better winners** and eliminate options that violate known constraints (e.g. OS compatibility).
+   - State **hard boundaries and what each option cannot do** upfront (never wait for the user to ask about caveats).
 
 ---
 
 ## Step 2: Interactive Grill Interview (One Question at a Time)
 
 Walk down each branch of the design tree systematically:
+- Build vs. adopt selection (grounded in Step 1 research)
+- **UX-First & Tool-Agnostic surface**: shortest, friendliest commands/inputs/flows the user actually wants to interact with, abstracting away raw plumbing and replaceable backend tool names
 - Scope, goals, and explicit non-goals
 - Primary user flows / interfaces / API contracts
 - Data model, state lifecycle, and cross-system boundaries
@@ -43,10 +49,11 @@ Walk down each branch of the design tree systematically:
 
 ### Interview Rules
 1. **Ask ONE focused question at a time** (do not dump a 10-question form at once).
-2. **Always provide a recommended answer** with a brief rationale (1–2 sentences) so the user can accept quickly or steer away.
-3. Use `ask_question` for discrete design forks; use plain text only when an open-ended specification is genuinely required.
-4. Assign each resolved decision a **stable ID** (`D-01`, `D-02`, …) and track its upstream dependencies (`Depends On: D-01` or `none`).
-5. **Follow every branch to closure**: if an answer introduces a new sub-decision, resolve it before moving to the next branch. Stop grilling as soon as no load-bearing ambiguity remains.
+2. **Always provide a recommended answer** with a brief rationale (1–2 sentences) that explicitly states trade-offs, hard limits, and whether one option is a superset / plain better for the user's scenario.
+3. **Design UX-first**: never default to exposing multi-step manual copies, verbose URLs, or backend-specific flags when a concise, tool-agnostic wrapper or shorthand is cleaner.
+4. Use `ask_question` for discrete design forks; use plain text only when an open-ended specification is genuinely required.
+5. Assign each resolved decision a **stable ID** (`D-01`, `D-02`, …) and track its upstream dependencies (`Depends On: D-01` or `none`).
+6. **Follow every branch to closure**: if an answer introduces a new sub-decision, resolve it before moving to the next branch. Stop grilling as soon as no load-bearing ambiguity remains.
 
 ---
 
